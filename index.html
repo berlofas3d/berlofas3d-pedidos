@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Pedidos - Berlofas 3D</title>
+  <style>
+    :root {
+      --bg: #f3f5f4;
+      --card: #ffffff;
+      --text: #16221c;
+      --muted: #5c6e65;
+      --primary: #146c43;
+      --primary-dark: #0e4e30;
+      --primary-soft: #e6f4ed;
+      --danger: #b42318;
+      --danger-soft: #fef3f2;
+      --warn: #9a5b13;
+      --warn-soft: #fef6e7;
+      --info: #175cd3;
+      --info-soft: #eff8ff;
+      --border: #dce4df;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      opacity: 0.85;
+      margin: 2px 0 0;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-light {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border-color: rgba(255,255,255,0.25);
+    }
+    .btn-light:hover { background: rgba(255,255,255,0.22); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { background: #f8faf9; }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecdca;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .kpis { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: #fff;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-form.cols-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-form.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .summary-box {
+      background: var(--primary-soft);
+      border: 1px solid #bce3d0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+
+    .summary-total {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 190px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    .pedido-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .pedido-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pedido-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cliente-nome {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .meta-linha {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .b-pendente { background: var(--warn-soft); color: var(--warn); }
+    .b-producao { background: var(--info-soft); color: var(--info); }
+    .b-pronto { background: var(--primary-soft); color: var(--primary-dark); }
+    .b-cancelado { background: var(--danger-soft); color: var(--danger); }
+
+    .pedido-acoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #16221c;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 50;
+      display: none;
+      max-width: 92vw;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    }
+
+    .hidden { display: none !important; }
+    .empty { text-align: center; color: var(--muted); padding: 24px 12px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1 class="brand-title">Berlofas 3D • Pedidos</h1>
+      <p class="brand-sub" id="syncStatus">Conectando à planilha...</p>
+    </div>
+    <button class="btn btn-light btn-sm" type="button" onclick="carregarDados()">Atualizar</button>
+  </header>
+
+  <main class="container">
+    <section class="kpis">
+      <div class="kpi-card">
+        <div class="kpi-label">Pedidos Ativos</div>
+        <div class="kpi-value" id="kpiAtivos">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Descontos Dados</div>
+        <div class="kpi-value" id="kpiDescontos">R$ 0,00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Faturamento Bruto</div>
+        <div class="kpi-value" id="kpiBruto">R$ 0,00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Líquido</div>
+        <div class="kpi-value" id="kpiLiquido">R$ 0,00</div>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabPedidos" type="button" onclick="mudarAba('pedidos')">Pedidos</button>
+      <button class="tab-btn" id="tabProdutos" type="button" onclick="mudarAba('produtos')">Produtos</button>
+    </div>
+
+    <section id="viewPedidos">
+      <div class="card">
+        <h2 class="card-title" id="formPedidoTitulo">Novo Pedido</h2>
+        <form id="pedidoForm" onsubmit="salvarPedidoSubmit(event)">
+          <input type="hidden" id="pedidoId" />
+          <div class="grid-form cols-3">
+            <div class="field">
+              <label for="pedidoCliente">Cliente *</label>
+              <input id="pedidoCliente" type="text" required placeholder="Ex.: João Silva" />
+            </div>
+            <div class="field">
+              <label for="pedidoProdutoSelect">Produto cadastrado</label>
+              <select id="pedidoProdutoSelect" onchange="aoSelecionarProduto()">
+                <option value="">-- Selecionar produto ou digitar --</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pedidoProduto">Nome do Produto *</label>
+              <input id="pedidoProduto" type="text" required placeholder="Ex.: Porta-copo térmico mascote" />
+            </div>
+          </div>
+
+          <div class="grid-form cols-3" style="margin-top: 12px;">
+            <div class="field">
+              <label for="pedidoQtd">Quantidade</label>
+              <input id="pedidoQtd" type="number" min="1" step="1" value="1" oninput="atualizarResumoPedido()" />
+            </div>
+            <div class="field">
+              <label for="pedidoValorUnit">Valor Unitário (R$)</label>
+              <input id="pedidoValorUnit" type="number" min="0" step="0.01" value="0.00" oninput="atualizarResumoPedido()" />
+            </div>
+            <div class="field">
+              <label for="pedidoDesconto">Desconto (%)</label>
+              <input id="pedidoDesconto" type="number" min="0" max="100" step="0.5" value="0" oninput="atualizarResumoPedido()" />
+            </div>
+          </div>
+
+          <div class="grid-form cols-2" style="margin-top: 12px;">
+            <div class="field">
+              <label for="pedidoStatus">Status</label>
+              <select id="pedidoStatus">
+                <option value="Pendente">Pendente</option>
+                <option value="Em produção">Em produção</option>
+                <option value="Pronto / Entregue">Pronto / Entregue</option>
+                <option value="Cancelado">Cancelado</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pedidoObs">Observação</label>
+              <input id="pedidoObs" type="text" placeholder="Ex.: Cor verde/branco, NFC gravado..." />
+            </div>
+          </div>
+
+          <div class="summary-box">
+            <div>
+              <span>Subtotal: <strong id="resumoSubtotal">R$ 0,00</strong></span>
+              <span style="margin-left: 12px;">Desconto: <strong id="resumoDesconto">R$ 0,00</strong></span>
+            </div>
+            <div>
+              <span>Total: </span>
+              <span class="summary-total" id="resumoTotal">R$ 0,00</span>
+            </div>
+          </div>
+
+          <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-primary" id="btnSalvarPedido" type="submit">Salvar Pedido</button>
+            <button class="btn btn-outline" type="button" onclick="limparFormPedido()">Limpar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <input class="search-input" id="filtroBusca" type="text" placeholder="Buscar cliente, produto ou ID..." oninput="renderPedidos()" />
+          <select id="filtroStatus" class="search-input" style="max-width: 190px;" onchange="renderPedidos()">
+            <option value="TODOS">Todos os status</option>
+            <option value="Pendente">Pendente</option>
+            <option value="Em produção">Em produção</option>
+            <option value="Pronto / Entregue">Pronto / Entregue</option>
+            <option value="Cancelado">Cancelado</option>
+          </select>
+        </div>
+        <div class="pedido-list" id="listaPedidos">
+          <div class="empty">Carregando pedidos...</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="viewProdutos" class="hidden">
+      <div class="card">
+        <h2 class="card-title" id="formProdutoTitulo">Cadastrar / Editar Produto</h2>
+        <form id="produtoForm" onsubmit="salvarProdutoSubmit(event)">
+          <input type="hidden" id="produtoId" />
+          <div class="grid-form cols-3">
+            <div class="field">
+              <label for="produtoNome">Nome do Produto *</label>
+              <input id="produtoNome" type="text" required placeholder="Ex.: Porta-copo térmico NFC" />
+            </div>
+            <div class="field">
+              <label for="produtoPreco">Preço Base (R$)</label>
+              <input id="produtoPreco" type="number" min="0" step="0.01" value="0.00" />
+            </div>
+            <div class="field">
+              <label for="produtoCategoria">Categoria</label>
+              <input id="produtoCategoria" type="text" placeholder="Ex.: Térmicos, Escudos, Brindes" />
+            </div>
+          </div>
+          <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-primary" type="submit">Salvar Produto</button>
+            <button class="btn btn-outline" type="button" onclick="limparFormProduto()">Limpar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Produtos Cadastrados</h2>
+        <div id="listaProdutos" class="pedido-list">
+          <div class="empty">Nenhum produto cadastrado ainda.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STATE = {
+      produtos: [],
+      pedidos: [],
+      kpis: {
+        pedidosAtivos: 0,
+        totalDescontos: 0,
+        faturamentoBruto: 0,
+        faturamentoLiquido: 0
+      }
+    };
+
+    function formatBRL(valor) {
+      const n = Number(valor) || 0;
+      return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.style.display = "none";
+      }, 3200);
+    }
+
+    function setSyncStatus(texto) {
+      document.getElementById("syncStatus").textContent = texto;
+    }
+
+    function mudarAba(aba) {
+      const isPedidos = aba === "pedidos";
+      document.getElementById("viewPedidos").classList.toggle("hidden", !isPedidos);
+      document.getElementById("viewProdutos").classList.toggle("hidden", isPedidos);
+      document.getElementById("tabPedidos").classList.toggle("active", isPedidos);
+      document.getElementById("tabProdutos").classList.toggle("active", !isPedidos);
+    }
+
+    function atualizarResumoPedido() {
+      const qtd = Math.max(1, Number(document.getElementById("pedidoQtd").value) || 1);
+      const unit = Math.max(0, Number(document.getElementById("pedidoValorUnit").value) || 0);
+      const descPct = Math.min(100, Math.max(0, Number(document.getElementById("pedidoDesconto").value) || 0));
+
+      const subtotal = qtd * unit;
+      const desconto = subtotal * (descPct / 100);
+      const total = Math.max(0, subtotal - desconto);
+
+      document.getElementById("resumoSubtotal").textContent = formatBRL(subtotal);
+      document.getElementById("resumoDesconto").textContent = formatBRL(desconto);
+      document.getElementById("resumoTotal").textContent = formatBRL(total);
+    }
+
+    function aoSelecionarProduto() {
+      const select = document.getElementById("pedidoProdutoSelect");
+      const nomeSelecionado = select.value;
+      if (!nomeSelecionado) return;
+
+      const prod = STATE.produtos.find(p => p.nome === nomeSelecionado);
+      document.getElementById("pedidoProduto").value = nomeSelecionado;
+      if (prod && Number(prod.precoBase) > 0) {
+        document.getElementById("pedidoValorUnit").value = Number(prod.precoBase).toFixed(2);
+      }
+      atualizarResumoPedido();
+    }
+
+    function aplicarDados(data) {
+      STATE.produtos = (data && data.produtos) || [];
+      STATE.pedidos = (data && data.pedidos) || [];
+      STATE.kpis = (data && data.kpis) || {
+        pedidosAtivos: 0,
+        totalDescontos: 0,
+        faturamentoBruto: 0,
+        faturamentoLiquido: 0
+      };
+
+      document.getElementById("kpiAtivos").textContent = STATE.kpis.pedidosAtivos;
+      document.getElementById("kpiDescontos").textContent = formatBRL(STATE.kpis.totalDescontos);
+      document.getElementById("kpiBruto").textContent = formatBRL(STATE.kpis.faturamentoBruto);
+      document.getElementById("kpiLiquido").textContent = formatBRL(STATE.kpis.faturamentoLiquido);
+
+      renderSelectProdutos();
+      renderProdutos();
+      renderPedidos();
+      setSyncStatus("Sincronizado com Planilha Google");
+    }
+
+    function renderSelectProdutos() {
+      const select = document.getElementById("pedidoProdutoSelect");
+      const atual = select.value;
+      select.innerHTML = '<option value="">-- Selecionar produto ou digitar --</option>';
+
+      STATE.produtos
+        .filter(p => p.ativo !== false && p.nome)
+        .forEach(p => {
+          const opt = document.createElement("option");
+          opt.value = p.nome;
+          opt.textContent = p.precoBase > 0 ? `${p.nome} (${formatBRL(p.precoBase)})` : p.nome;
+          select.appendChild(opt);
+        });
+
+      if (atual) select.value = atual;
+    }
+
+    function badgeClass(status) {
+      const s = String(status || "").toLowerCase();
+      if (s.includes("cancel")) return "b-cancelado";
+      if (s.includes("pronto") || s.includes("entreg")) return "b-pronto";
+      if (s.includes("produ")) return "b-producao";
+      return "b-pendente";
+    }
+
+    function renderPedidos() {
+      const container = document.getElementById("listaPedidos");
+      const busca = (document.getElementById("filtroBusca").value || "").toLowerCase().trim();
+      const statusFiltro = document.getElementById("filtroStatus").value;
+
+      const filtrados = STATE.pedidos.filter(p => {
+        const matchStatus = statusFiltro === "TODOS" || p.status === statusFiltro;
+        const texto = `${p.id} ${p.cliente} ${p.produto} ${p.observacao}`.toLowerCase();
+        const matchBusca = !busca || texto.includes(busca);
+        return matchStatus && matchBusca;
+      });
+
+      if (!filtrados.length) {
+        container.innerHTML = '<div class="empty">Nenhum pedido encontrado.</div>';
+        return;
+      }
+
+      container.innerHTML = filtrados.map(p => {
+        const descInfo = p.descontoPct > 0 ? ` • Desc.: ${p.descontoPct}%` : "";
+        const obsInfo = p.observacao ? ` • Obs: ${escapeHtml(p.observacao)}` : "";
+        return `
+          <div class="pedido-item">
+            <div class="pedido-top">
+              <div>
+                <div class="cliente-nome">${escapeHtml(p.cliente)} <span class="badge ${badgeClass(p.status)}">${escapeHtml(p.status)}</span></div>
+                <div class="meta-linha">${escapeHtml(p.produto)} • Qtd: ${p.qtd} × ${formatBRL(p.valorUnit)}${descInfo}${obsInfo}</div>
+                <div class="meta-linha">ID: ${escapeHtml(p.id)}${p.data ? " • Data: " + escapeHtml(p.data) : ""}</div>
+              </div>
+              <div style="text-align:right; font-weight:800; font-size:1.02rem; color:var(--primary-dark);">
+                ${formatBRL(p.total)}
+              </div>
+            </div>
+            <div class="pedido-acoes">
+              <select onchange="alterarStatusRapido('${escapeAttr(p.id)}', this.value)" style="padding:6px 8px; border-radius:8px; border:1px solid var(--border); font-size:0.82rem;">
+                <option value="Pendente" ${p.status === "Pendente" ? "selected" : ""}>Pendente</option>
+                <option value="Em produção" ${p.status === "Em produção" ? "selected" : ""}>Em produção</option>
+                <option value="Pronto / Entregue" ${p.status === "Pronto / Entregue" ? "selected" : ""}>Pronto / Entregue</option>
+                <option value="Cancelado" ${p.status === "Cancelado" ? "selected" : ""}>Cancelado</option>
+              </select>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-outline btn-sm" type="button" onclick="editarPedido('${escapeAttr(p.id)}')">Editar</button>
+                <button class="btn btn-danger btn-sm" type="button" onclick="excluirPedido('${escapeAttr(p.id)}')">Excluir</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderProdutos() {
+      const container = document.getElementById("listaProdutos");
+      if (!STATE.produtos.length) {
+        container.innerHTML = '<div class="empty">Nenhum produto cadastrado ainda.</div>';
+        return;
+      }
+
+      container.innerHTML = STATE.produtos.map(pr => `
+        <div class="pedido-item">
+          <div class="pedido-top">
+            <div>
+              <div class="cliente-nome">${escapeHtml(pr.nome)}</div>
+              <div class="meta-linha">Categoria: ${escapeHtml(pr.categoria || "Geral")} • Preço base: ${formatBRL(pr.precoBase)}</div>
+            </div>
+            <button class="btn btn-outline btn-sm" type="button" onclick="editarProduto('${escapeAttr(pr.id)}')">Editar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function salvarPedidoSubmit(e) {
+      e.preventDefault();
+      const payload = {
+        id: document.getElementById("pedidoId").value.trim(),
+        cliente: document.getElementById("pedidoCliente").value.trim(),
+        produto: document.getElementById("pedidoProduto").value.trim(),
+        qtd: Number(document.getElementById("pedidoQtd").value) || 1,
+        valorUnit: Number(document.getElementById("pedidoValorUnit").value) || 0,
+        descontoPct: Number(document.getElementById("pedidoDesconto").value) || 0,
+        status: document.getElementById("pedidoStatus").value,
+        observacao: document.getElementById("pedidoObs").value.trim()
+      };
+
+      setSyncStatus("Salvando pedido...");
+      google.script.run
+        .withSuccessHandler(data => {
+          aplicarDados(data);
+          limparFormPedido();
+          showToast("Pedido salvo com sucesso!");
+        })
+        .withFailureHandler(err => {
+          setSyncStatus("Erro ao salvar");
+          showToast(err && err.message ? err.message : "Erro ao salvar pedido.");
+        })
+        .savePedido(payload);
+    }
+
+    function editarPedido(id) {
+      const p = STATE.pedidos.find(item => item.id === id);
+      if (!p) return;
+
+      document.getElementById("pedidoId").value = p.id;
+      document.getElementById("pedidoCliente").value = p.cliente;
+      document.getElementById("pedidoProduto").value = p.produto;
+      document.getElementById("pedidoProdutoSelect").value = "";
+      document.getElementById("pedidoQtd").value = p.qtd;
+      document.getElementById("pedidoValorUnit").value = Number(p.valorUnit).toFixed(2);
+      document.getElementById("pedidoDesconto").value = p.descontoPct;
+      document.getElementById("pedidoStatus").value = p.status || "Pendente";
+      document.getElementById("pedidoObs").value = p.observacao || "";
+      document.getElementById("formPedidoTitulo").textContent = "Editando Pedido • " + p.id;
+      atualizarResumoPedido();
+      mudarAba("pedidos");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function limparFormPedido() {
+      document.getElementById("pedidoId").value = "";
+      document.getElementById("pedidoCliente").value = "";
+      document.getElementById("pedidoProduto").value = "";
+      document.getElementById("pedidoProdutoSelect").value = "";
+      document.getElementById("pedidoQtd").value = "1";
+      document.getElementById("pedidoValorUnit").value = "0.00";
+      document.getElementById("pedidoDesconto").value = "0";
+      document.getElementById("pedidoStatus").value = "Pendente";
+      document.getElementById("pedidoObs").value = "";
+      document.getElementById("formPedidoTitulo").textContent = "Novo Pedido";
+      atualizarResumoPedido();
+    }
+
+    function alterarStatusRapido(id, novoStatus) {
+      setSyncStatus("Atualizando status...");
+      google.script.run
+        .withSuccessHandler(data => {
+          aplicarDados(data);
+          showToast("Status atualizado para: " + novoStatus);
+        })
+        .withFailureHandler(err => {
+          setSyncStatus("Erro ao atualizar");
+          showToast(err && err.message ? err.message : "Erro ao atualizar status.");
+        })
+        .updatePedidoStatus(id, novoStatus);
+    }
+
+    function excluirPedido(id) {
+      if (!confirm("Deseja realmente excluir o pedido " + id + "?")) return;
+      setSyncStatus("Excluindo pedido...");
+      google.script.run
+        .withSuccessHandler(data => {
+          aplicarDados(data);
+          showToast("Pedido excluído.");
+        })
+        .withFailureHandler(err => {
+          setSyncStatus("Erro ao excluir");
+          showToast(err && err.message ? err.message : "Erro ao excluir pedido.");
+        })
+        .deletePedido(id);
+    }
+
+    function salvarProdutoSubmit(e) {
+      e.preventDefault();
+      const payload = {
+        id: document.getElementById("produtoId").value.trim(),
+        nome: document.getElementById("produtoNome").value.trim(),
+        precoBase: Number(document.getElementById("produtoPreco").value) || 0,
+        categoria: document.getElementById("produtoCategoria").value.trim() || "Geral",
+        ativo: true
+      };
+
+      setSyncStatus("Salvando produto...");
+      google.script.run
+        .withSuccessHandler(data => {
+          aplicarDados(data);
+          limparFormProduto();
+          showToast("Produto salvo!");
+        })
+        .withFailureHandler(err => {
+          setSyncStatus("Erro ao salvar");
+          showToast(err && err.message ? err.message : "Erro ao salvar produto.");
+        })
+        .upsertProduto(payload);
+    }
+
+    function editarProduto(id) {
+      const pr = STATE.produtos.find(item => item.id === id);
+      if (!pr) return;
+      document.getElementById("produtoId").value = pr.id;
+      document.getElementById("produtoNome").value = pr.nome;
+      document.getElementById("produtoPreco").value = Number(pr.precoBase).toFixed(2);
+      document.getElementById("produtoCategoria").value = pr.categoria || "";
+      document.getElementById("formProdutoTitulo").textContent = "Editando Produto";
+    }
+
+    function limparFormProduto() {
+      document.getElementById("produtoId").value = "";
+      document.getElementById("produtoNome").value = "";
+      document.getElementById("produtoPreco").value = "0.00";
+      document.getElementById("produtoCategoria").value = "";
+      document.getElementById("formProdutoTitulo").textContent = "Cadastrar / Editar Produto";
+    }
+
+    function carregarDados() {
+      setSyncStatus("Atualizando dados...");
+      google.script.run
+        .withSuccessHandler(data => aplicarDados(data))
+        .withFailureHandler(err => {
+          setSyncStatus("Erro na conexão");
+          showToast(err && err.message ? err.message : "Erro ao carregar dados da planilha.");
+        })
+        .getInitialData();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+
+    atualizarResumoPedido();
+    carregarDados();
+  </script>
+</body>
+</html>
